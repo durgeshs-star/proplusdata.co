@@ -19,12 +19,12 @@ import Careers from './pages/Careers';
 import Blogs from './pages/Blogs';
 import Conferences from './pages/Conferences';
 import Blog1Details from './pages/Blog1Details';
-import VoiceSpecialist from './pages/VoiceSpecialist';
-import WebTechResearcher from './pages/WebTechResearcher';
-import OperationsManager from './pages/OperationsManager';
+// import VoiceSpecialist from './pages/VoiceSpecialist';
+// import WebTechResearcher from './pages/WebTechResearcher';
+// import OperationsManager from './pages/OperationsManager';
 import UseCases from './pages/UseCases';
-import AdminExecutive from './pages/AdminExecutive';
-import ExecutiveAssistant from './pages/ExecutiveAssistant';
+// import AdminExecutive from './pages/AdminExecutive';
+// import ExecutiveAssistant from './pages/ExecutiveAssistant';
 import Blog2Details from './pages/Blog2Details';
 import Blog3Details from './pages/Blog3Details';
 import Blog4Details from './pages/Blog4Details';
@@ -59,8 +59,8 @@ import HowEnterprisesWillBuildPredictableGrowthInAnUncertainMarket from './pages
 import TheNewRulesOfB2BAudiencePenetrationFor2026 from './pages/TheNewRulesOfB2BAudiencePenetrationFor2026';
 import GTMAssessmentTool from './pages/GTMAssessmentTool';
 import ThankYouGtm from './pages/ThankYouGtm';
-import FinanceExecutive from './pages/FinanceExecutive';
-import EmailMarketingSpecialist from './pages/EmailMarketingSpecialist';
+// import FinanceExecutive from './pages/FinanceExecutive';
+// import EmailMarketingSpecialist from './pages/EmailMarketingSpecialist';
 import WillExpansionRevenueOvertakNetNewAcquisitionIn2026 from './pages/WillExpansionRevenueOvertakeNetNewAcquisitionIn2026';
 import GtmLandingPage from './pages/GtmLandingPage';
 import ThankYouGtmIntelligence from './pages/ThankYouGtmIntelligence';
@@ -125,18 +125,18 @@ function App() {
        <Route path ="/blog4details" element = {<Blog4Details/>} />
        <Route path ="/blog5details" element = {<Blog5Details/>} />
        <Route path ="/conferences" element = {<Conferences/>} />
-       <Route path ="/voice-specialist" element = {<VoiceSpecialist/>} />
+       {/* <Route path ="/voice-specialist" element = {<VoiceSpecialist/>} />
        <Route path ="/web-tech-researcher" element = {<WebTechResearcher/>} />
        <Route path ="/operations-manager" element = {<OperationsManager/>} />
-       <Route path ="/finance-executive" element = {<FinanceExecutive/>} />
+       <Route path ="/finance-executive" element = {<FinanceExecutive/>} /> */}
        <Route path ="/forrester-b2b-summit-2025" element = {<ForresterB2BSummit2025/>} />
        <Route path ="/use-cases" element = {<UseCases/>} />
        <Route path ="/apac-cx-transformation-success" element = {<ApacCxTransformationSuccess/>} />
        <Route path ="/accelerating-asean-market-penetration" element = {<AcceleratingAseanMarketPenetration/>} />
        <Route path ="/the-power-of-proplus-data-dashboard" element = {<ThePowerOfProplusDataDashboard/>} />
        <Route path ="/proplus-data-cloud-success" element = {<ProplusDataCloudSuccess/>} />
-       <Route path ="/admin-executive" element = {<AdminExecutive/>} />
-       <Route path ="/executive-assistant" element = {<ExecutiveAssistant/>} />
+       {/* <Route path ="/admin-executive" element = {<AdminExecutive/>} />
+       <Route path ="/executive-assistant" element = {<ExecutiveAssistant/>} /> */}
        <Route path='/book-meeting' element = {<BookMeeting/>}/>
       {/* <Route path='/playbook' element = {<PlayBook/>}/> */}
       <Route path='/flipbook-viewers' element = {<FlipbookViewers/>}/>
@@ -160,7 +160,7 @@ function App() {
       <Route path ="/the-new-rules-of-b2b-audience-penetration-for-2026" element = {<TheNewRulesOfB2BAudiencePenetrationFor2026/>} />
       <Route path ="/unlock-your-gtm-truth-in-a-minute" element = {<GTMAssessmentTool/>} />
       <Route path ="/thank-you-gtm" element = {<ThankYouGtm/>} />
-      <Route path ="/email-marketing-specialist" element = {<EmailMarketingSpecialist/>} />
+      {/* <Route path ="/email-marketing-specialist" element = {<EmailMarketingSpecialist/>} /> */}
       <Route path ="/will-expansion-revenue-overtake-net-new-acquisition-in-2026" element = {<WillExpansionRevenueOvertakNetNewAcquisitionIn2026/>} />
       <Route path ="/dmwf-europe-amsterdam-2025" element = {<DmwfEuropeAmsterdam2025/>} />
       <Route path ="/new-york-winter-data-summit-2025" element = {<NewYorkWinterDataSummit2025/>} />
