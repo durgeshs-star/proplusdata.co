@@ -91,6 +91,12 @@ export default function Header1({ darkMode = false }) {
               </ul>
             </li>
 
+            {/* <li>
+              <Link className={currentPageClass("/predictable-pipeline")} aria-current={currentPageClass("/predictable-pipeline") ? "page" : undefined} to="/predictable-pipeline" onClick={closeMenu} style={{ whiteSpace: "nowrap" }}>
+                Predictable Pipeline
+              </Link>
+            </li> */}
+
             <li className={`dropdown${openDropdown === "resources" ? " is-open" : ""}`}>
               <button type="button" className="nav-dropdown-trigger" onClick={() => toggleDropdown("resources")} aria-expanded={openDropdown === "resources"}>
                 Resources <FontAwesomeIcon icon={faCaretDown} />
@@ -120,7 +126,7 @@ export default function Header1({ darkMode = false }) {
 
 
              <li className="dropdown">
-                <Link to="https://nexora.proplusdata.co/">RevenueGTM</Link>
+                <Link to="https://revenuegtm.co/">RevenueGTM</Link>
             </li> 
             <li className="get-started--mobile">
               <a
