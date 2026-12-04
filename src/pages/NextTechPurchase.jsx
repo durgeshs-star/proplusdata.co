@@ -22,7 +22,7 @@ export default function NextTechPurchase() {
         "@context": "https://schema.org",
         "@type": "Service",
         "@id": "https://proplusdata.co/next-tech-purchase#service",
-        "name": "Next Tech Purchase",
+        "name": "Next Tech Purchase®",
         "description": "Identify high-intent B2B accounts ready for their next technology investment. ProPlus Data helps you time your outreach based on buying signals.",
         "provider": { "@id": "https://proplusdata.co/#organization" },
         "url": "https://proplusdata.co/next-tech-purchase",

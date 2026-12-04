@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { ArrowDown } from "lucide-react";
 import "./CareerComponent.css";
 
 export default function CareerComponent() {
@@ -29,6 +30,13 @@ export default function CareerComponent() {
     return () => observer.disconnect();
   }, []);
 
+  const scrollToOpenings = () => {
+    const openingsSection = document.getElementById('career-openings');
+    if (openingsSection) {
+      openingsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return (
     <section
       ref={sectionRef}
@@ -57,6 +65,14 @@ export default function CareerComponent() {
                 At ProPlus Data, we build teams the same way we build our solutions, with precision, intelligence, and a focus on outcomes. Our people work across disciplines to power solutions like <Link to="/technographics">Technographics</Link>, <Link to="/next-tech-purchase">Next Tech Purchase®</Link>, and <Link to="/renewal-intelligence">Renewal Intelligence</Link>, turning complex data into decisive advantage for global businesses.
               </p>
             </div>
+
+            <button
+              className="ppd-careers-cta-button"
+              onClick={scrollToOpenings}
+            >
+              View Job Openings
+              <ArrowDown size={18} />
+            </button>
           </article>
 
           <aside className="ppd-careers-visual-column col-lg-6 col-md-6" aria-label="A collaborative team using data intelligence">
@@ -80,7 +96,7 @@ export default function CareerComponent() {
         </div>
         <div className="ppd-careers-support-card">
           <p className="ppd-careers-email">
-            Please share your CV on <a href="mailto:careers@proplusdata.co">careers@proplusdata.co</a>
+            Please share your CV on <a href="mailto:careers@proplusdata.co">careers@proplusdata.co</a> or <a href="mailto:hr@proplusdata.co">hr@proplusdata.co</a>
           </p>
           <p className="ppd-careers-detail">
             Whether you’re diving into tech research, shaping digital campaigns, or streamlining operations, every role here contributes to innovations that matter. If you bring expertise, curiosity, and the drive to turn insight into impact, you’ll find a workplace that values fresh ideas, encourages growth, and celebrates collaboration. Join us in shaping the future of data intelligence.

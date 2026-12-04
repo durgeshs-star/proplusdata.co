@@ -78,7 +78,7 @@ try {
 
     // Store submission in database or send email
     // For now, we'll send an email notification
-    $to = 'careers@proplusdata.co';
+    $to = 'hr@proplusdata.co';
     $subject = 'New Career Application: ' . $position;
 
     $message = "
@@ -95,7 +95,6 @@ try {
         <p><strong>Experience:</strong> $experience</p>
         <p><strong>Cover Letter:</strong></p>
         <p>$coverLetter</p>
-        <p><strong>Resume:</strong> $resumePath</p>
     </body>
     </html>
     ";
@@ -103,6 +102,44 @@ try {
     $headers = "MIME-Version: 1.0\r\n";
     $headers .= "Content-type: text/html; charset=UTF-8\r\n";
     $headers .= "From: careers@proplusdata.co\r\n";
+
+    // Attach resume file if exists
+    if (!empty($resumePath)) {
+        $fullResumePath = __DIR__ . '/../' . $resumePath;
+        if (file_exists($fullResumePath)) {
+            $fileContent = file_get_contents($fullResumePath);
+            $fileData = chunk_split(base64_encode($fileContent));
+            $fileName = basename($fullResumePath);
+
+            $headers .= "Content-Type: multipart/mixed; boundary=\"boundary\"\r\n";
+
+            $message = "--boundary\r\n";
+            $message .= "Content-Type: text/html; charset=UTF-8\r\n\r\n";
+            $message .= "
+            <html>
+            <head>
+                <title>New Career Application</title>
+            </head>
+            <body>
+                <h2>Career Application Details</h2>
+                <p><strong>Position:</strong> $position</p>
+                <p><strong>Full Name:</strong> $fullName</p>
+                <p><strong>Email:</strong> $email</p>
+                <p><strong>Phone:</strong> $phone</p>
+                <p><strong>Experience:</strong> $experience</p>
+                <p><strong>Cover Letter:</strong></p>
+                <p>$coverLetter</p>
+            </body>
+            </html>
+            \r\n";
+            $message .= "--boundary\r\n";
+            $message .= "Content-Type: application/octet-stream; name=\"$fileName\"\r\n";
+            $message .= "Content-Transfer-Encoding: base64\r\n";
+            $message .= "Content-Disposition: attachment; filename=\"$fileName\"\r\n\r\n";
+            $message .= "$fileData\r\n";
+            $message .= "--boundary--";
+        }
+    }
 
     // Send email
     if (!mail($to, $subject, $message, $headers)) {

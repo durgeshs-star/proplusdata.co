@@ -28,7 +28,7 @@ const solutionScenes = {
     columns: ["Topic", "Signal", "Last seen"],
   },
   purchase: {
-    label: "Next tech purchase",
+    label: "Next Tech Purchase®",
     metric: "Purchase propensity",
     value: "84 / 100",
     signal: "Likely in next 90 days",
@@ -347,7 +347,7 @@ function NextPurchaseAnimation() {
   return (
     <div className="ppd-ntp-flow" aria-hidden="true">
       <div className="ppd-ntp-flow__topline">
-        <span><i /> NEXT TECH PURCHASE MODEL</span>
+        <span><i /> NEXT TECH PURCHASE® MODEL</span>
         <b>ACCOUNT PREDICTION <i>LIVE</i></b>
       </div>
       <div className="ppd-ntp-flow__body">

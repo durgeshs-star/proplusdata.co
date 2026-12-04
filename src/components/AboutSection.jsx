@@ -6,7 +6,7 @@ const signalTypes = [
   { code: "02", name: "Renewal", detail: "Contract windows", style: "renewal", color: "#34b897" },
   { code: "03", name: "Intent", detail: "In-market research activity", style: "intent", color: "#4e83df" },
   { code: "04", name: "Buying group", detail: "Stakeholders and role changes", style: "buying-group", color: "#8d6bd1" },
-  { code: "05", name: "Next tech purchase", detail: "Emerging technology needs", style: "next-tech", color: "#20aab0" },
+  { code: "05", name: "Next Tech Purchase®", detail: "Emerging technology needs", style: "next-tech", color: "#20aab0" },
 ];
 
 const outcomes = [
@@ -14,7 +14,7 @@ const outcomes = [
   { code: "B", title: "Renewal opportunities", detail: "Engage before contract decisions", color: "#34b897" },
   { code: "C", title: "Buying group insights", detail: "Reach the people shaping decisions", color: "#8d6bd1" },
   { code: "D", title: "Competitive opportunities", detail: "Spot accounts open to a switch", color: "#f2a12c" },
-  { code: "E", title: "Next tech purchase", detail: "Anticipate what accounts may buy", color: "#20aab0" },
+  { code: "E", title: "Next Tech Purchase®", detail: "Anticipate what accounts may buy", color: "#20aab0" },
 ];
 
 const pillars = [

@@ -13,13 +13,123 @@ export default function CareerForm({ position }) {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null); // 'success' | 'error' | null
+  const [errors, setErrors] = useState({});
+  const [wordCount, setWordCount] = useState(0);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
+    // Limit phone number to 10 digits only
+    let processedValue = value;
+    if (name === 'phone') {
+      // Remove all non-digit characters
+      processedValue = value.replace(/\D/g, '');
+      // Limit to 10 digits
+      processedValue = processedValue.slice(0, 10);
+    }
+
+    // Handle cover letter word count
+    if (name === 'coverLetter') {
+      const words = value.trim() ? value.trim().split(/\s+/).length : 0;
+      setWordCount(words);
+    }
+
     setFormData(prev => ({
       ...prev,
-      [name]: value
+      [name]: processedValue
     }));
+
+    // Clear error when user starts typing
+    if (errors[name]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: ''
+      }));
+    }
+  };
+
+  const validateEmail = (email) => {
+    // Check if email contains @ symbol
+    if (!email.includes('@')) {
+      return false;
+    }
+
+    // Check if there's something before @
+    const atIndex = email.indexOf('@');
+    if (atIndex === 0) {
+      return false;
+    }
+
+    // Check if there's something after @
+    if (atIndex === email.length - 1) {
+      return false;
+    }
+
+    // Check if there's a domain extension after @
+    const domainPart = email.substring(atIndex + 1);
+    if (!domainPart.includes('.')) {
+      return false;
+    }
+
+    // Check if there's something after the dot
+    const dotIndex = domainPart.indexOf('.');
+    if (dotIndex === domainPart.length - 1) {
+      return false;
+    }
+
+    // Final regex validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
+
+  const validatePhone = (phone) => {
+    // Remove all non-digit characters for validation
+    const digitsOnly = phone.replace(/\D/g, '');
+    // Check if it's exactly 10 digits
+    return digitsOnly.length === 10;
+  };
+
+  const validateForm = () => {
+    const newErrors = {};
+
+    if (!formData.fullName.trim()) {
+      newErrors.fullName = 'Full name is required';
+    }
+
+    if (!formData.email.trim()) {
+      newErrors.email = 'Email is required';
+    } else if (!validateEmail(formData.email)) {
+      newErrors.email = 'Please enter a valid email address';
+    }
+
+    if (!formData.phone.trim()) {
+      newErrors.phone = 'Phone number is required';
+    } else if (!validatePhone(formData.phone)) {
+      newErrors.phone = 'Phone number must be exactly 10 digits';
+    }
+
+    if (!formData.position.trim()) {
+      newErrors.position = 'Position is required';
+    }
+
+    if (!formData.experience.trim()) {
+      newErrors.experience = 'Years of experience is required';
+    } else if (parseFloat(formData.experience) < 0) {
+      newErrors.experience = 'Years of experience must be 0 or greater';
+    }
+
+    if (!formData.coverLetter.trim()) {
+      newErrors.coverLetter = 'Cover letter is required';
+    } else if (wordCount > 250) {
+      newErrors.coverLetter = 'Cover letter must be 250 words or less';
+    }
+
+    if (!formData.resume) {
+      newErrors.resume = 'Resume is required';
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
   };
 
   const handleFileChange = (e) => {
@@ -47,6 +157,11 @@ export default function CareerForm({ position }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!validateForm()) {
+      return;
+    }
+
     setIsSubmitting(true);
     setSubmitStatus(null);
 
@@ -113,59 +228,50 @@ export default function CareerForm({ position }) {
         </div>
       ) : (
         <form className="ppd-career-form" onSubmit={handleSubmit}>
-          <div className="ppd-career-form-row">
-            <div className="ppd-career-form-group">
-              <label htmlFor="fullName">Full Name *</label>
-              <input
-                type="text"
-                id="fullName"
-                name="fullName"
-                value={formData.fullName}
-                onChange={handleChange}
-                required
-                placeholder="Enter your full name"
-              />
-            </div>
-
-            <div className="ppd-career-form-group">
-              <label htmlFor="email">Email *</label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                required
-                placeholder="Enter your email"
-              />
-            </div>
+          <div className="ppd-career-form-group">
+            <label htmlFor="fullName">Full Name *</label>
+            <input
+              type="text"
+              id="fullName"
+              name="fullName"
+              value={formData.fullName}
+              onChange={handleChange}
+              required
+              className={errors.fullName ? 'ppd-career-form-input-error' : ''}
+              placeholder="Enter your full name"
+            />
+            {errors.fullName && <span className="ppd-career-form-error">{errors.fullName}</span>}
           </div>
 
-          <div className="ppd-career-form-row">
-            <div className="ppd-career-form-group">
-              <label htmlFor="phone">Phone *</label>
-              <input
-                type="tel"
-                id="phone"
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                required
-                placeholder="Enter your phone number"
-              />
-            </div>
+          <div className="ppd-career-form-group">
+            <label htmlFor="email">Email address *</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              required
+              className={errors.email ? 'ppd-career-form-input-error' : ''}
+              placeholder="Enter your email address"
+            />
+            {errors.email && <span className="ppd-career-form-error">{errors.email}</span>}
+          </div>
 
-            <div className="ppd-career-form-group">
-              <label htmlFor="experience">Years of Experience</label>
-              <input
-                type="text"
-                id="experience"
-                name="experience"
-                value={formData.experience}
-                onChange={handleChange}
-                placeholder="e.g., 2-3 years"
-              />
-            </div>
+          <div className="ppd-career-form-group">
+            <label htmlFor="phone">Phone number *</label>
+            <input
+              type="tel"
+              id="phone"
+              name="phone"
+              value={formData.phone}
+              onChange={handleChange}
+              required
+              maxLength={10}
+              className={errors.phone ? 'ppd-career-form-input-error' : ''}
+              placeholder="Enter your phone number"
+            />
+            {errors.phone && <span className="ppd-career-form-error">{errors.phone}</span>}
           </div>
 
           <div className="ppd-career-form-group">
@@ -183,15 +289,35 @@ export default function CareerForm({ position }) {
           </div>
 
           <div className="ppd-career-form-group">
-            <label htmlFor="coverLetter">Cover Letter</label>
+            <label htmlFor="experience">Years of Experience *</label>
+            <input
+              type="number"
+              id="experience"
+              name="experience"
+              value={formData.experience}
+              onChange={handleChange}
+              required
+              min="0"
+              step="0.5"
+              className={errors.experience ? 'ppd-career-form-input-error' : ''}
+              placeholder="e.g., 2-3 years"
+            />
+            {errors.experience && <span className="ppd-career-form-error">{errors.experience}</span>}
+          </div>
+
+          <div className="ppd-career-form-group">
+            <label htmlFor="coverLetter">Cover Letter * <span className="ppd-career-form-wordcount">({wordCount}/250 words)</span></label>
             <textarea
               id="coverLetter"
               name="coverLetter"
               value={formData.coverLetter}
               onChange={handleChange}
+              required
               rows="4"
+              className={errors.coverLetter ? 'ppd-career-form-input-error' : ''}
               placeholder="Tell us why you're a great fit for this role..."
             />
+            {errors.coverLetter && <span className="ppd-career-form-error">{errors.coverLetter}</span>}
           </div>
 
           <div className="ppd-career-form-group">
@@ -221,7 +347,7 @@ export default function CareerForm({ position }) {
             className="ppd-career-form-submit"
             disabled={isSubmitting}
           >
-            {isSubmitting ? 'Submitting...' : 'Submit Application'}
+            {isSubmitting ? 'Submitting...' : 'Continue'}
           </button>
         </form>
       )}

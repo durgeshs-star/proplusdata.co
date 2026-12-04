@@ -10,7 +10,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: clamp(4.5rem, 8vw, 7rem) 0;
+  padding: clamp(2.5rem, 4vw, 3.5rem) 0;
   background:
     radial-gradient(ellipse 42rem 30rem at 50% 72%, rgba(37, 99, 235, 0.075), transparent 75%),
     var(--ppd-tabs-bg);

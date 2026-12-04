@@ -33,7 +33,9 @@ export default function NexoraShowcase() {
           </p>
           <p className="nexora-showcase__promise">Less searching. <strong>More seeing what matters.</strong></p>
           <div className="nexora-showcase__actions">
-            <a className="nexora-showcase__primary" href="https://nexora.proplusdata.co" target="_blank" rel="noopener noreferrer">Get Free Access</a>
+            <a className="nexora-showcase__primary" href="https://nexora.proplusdata.co" target="_blank" rel="noopener noreferrer">
+              Try Nexora for Free
+            </a>
           </div>
           <p className="nexora-showcase__note"><span aria-hidden="true">✓</span> No credit card required</p>
         </div>

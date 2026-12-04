@@ -265,6 +265,10 @@
   .nexora-showcase__screen { border-radius: 13px 13px 6px 6px; }
 }
 
+@media (min-width: 901px) {
+  .nexora-showcase { padding-top: 2rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nexora-showcase *,
   .nexora-showcase *::before,

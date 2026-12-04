@@ -1,7 +1,4 @@
-import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import PhoneInput from "react-phone-input-2";
-import "react-phone-input-2/lib/style.css";
+import React, { useEffect } from "react";
 
 const clients = [
   "8x8.png",
@@ -19,87 +16,13 @@ const clients = [
 const marqueeClients = [...clients, ...clients];
 
 const Hero1 = () => {
-  const [trialExpanded, setTrialExpanded] = useState(false);
-  const [trialData, setTrialData] = useState({ email: "", fullName: "", phone: "", jobTitle: "" });
-  const [trialError, setTrialError] = useState("");
-  const [trialStatus, setTrialStatus] = useState("");
-  const [trialLoading, setTrialLoading] = useState(false);
-  const [trialSuccessVisible, setTrialSuccessVisible] = useState(false);
-
   useEffect(() => {
     if (window.scrollCue) window.scrollCue.init();
   }, []);
 
-  useEffect(() => {
-    if (!trialSuccessVisible) return undefined;
-    const timeout = window.setTimeout(() => setTrialSuccessVisible(false), 4000);
-    return () => window.clearTimeout(timeout);
-  }, [trialSuccessVisible]);
-
-  const updateTrialField = (event) => {
-    setTrialData((current) => ({ ...current, [event.target.name]: event.target.value }));
-    setTrialError("");
-    setTrialStatus("");
-  };
-
-  const handleTrialSubmit = async (event) => {
-    event.preventDefault();
-    setTrialError("");
-    setTrialStatus("");
-
-    if (!trialExpanded) {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trialData.email.trim())) {
-        setTrialError("Enter a valid email address to continue.");
-        return;
-      }
-      setTrialData((current) => ({ ...current, email: current.email.trim() }));
-      setTrialExpanded(true);
-      return;
-    }
-
-    if (!trialData.fullName.trim() || !trialData.jobTitle.trim()) {
-      setTrialError("Enter your full name and job title.");
-      return;
-    }
-
-    setTrialLoading(true);
-    try {
-      const response = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          access_key: "9df4c372-c813-4806-97bb-685a8358a058",
-          name: trialData.fullName.trim(),
-          email: trialData.email.trim(),
-          phone: trialData.phone.trim(),
-          job_title: trialData.jobTitle.trim(),
-          subject: "New ProPlus Data free trial request",
-        }),
-      });
-      const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.message || "We couldn’t submit your request. Please try again.");
-      setTrialData({ email: "", fullName: "", phone: "", jobTitle: "" });
-      setTrialExpanded(false);
-      setTrialStatus("");
-      setTrialError("");
-      setTrialSuccessVisible(true);
-    } catch (error) {
-      setTrialError(error.message || "Submission failed. Please try again.");
-    } finally {
-      setTrialLoading(false);
-    }
-  };
-
   return (
     <>
-      {trialSuccessVisible && (
-        <div className="ppd-trial-success-toast" role="status" aria-live="polite">
-          <span className="ppd-trial-success-toast__icon" aria-hidden="true">✓</span>
-          <span><strong>Request submitted</strong><small>Thanks! Your free trial request has been received.</small></span>
-          <button type="button" aria-label="Dismiss success message" onClick={() => setTrialSuccessVisible(false)}>×</button>
-        </div>
-      )}
-      <section className="ppd-home-hero ppd-home-hero--split">
+<section className="ppd-home-hero ppd-home-hero--split">
         <div className="ppd-home-hero__background" aria-hidden="true" />
         <div className="ppd-home-hero__layout">
           <div className="ppd-home-hero__copy">
@@ -110,45 +33,12 @@ const Hero1 = () => {
             <p className="scroll-cue" data-scroll-cue="slide-up" data-scroll-cue-delay="100">
               We combine proprietary AI and account intelligence to help your teams identify buying opportunities, prioritize accounts, and build a more predictable pipeline.
             </p>
-            <form className={`ppd-trial-form${trialExpanded ? " is-expanded" : ""}`} onSubmit={handleTrialSubmit} noValidate>
-              <div className="ppd-trial-form__fields">
-                <label className="ppd-trial-form__field ppd-trial-form__email">
-                  <span className="ppd-trial-form__sr-only">Work email</span>
-                  <input autoComplete="email" type="email" name="email" value={trialData.email} onChange={updateTrialField} placeholder="Enter your work email" required aria-invalid={Boolean(trialError)} />
-                </label>
-                <label className="ppd-trial-form__field ppd-trial-form__name">
-                  <span className="ppd-trial-form__sr-only">Full name, required</span>
-                  <input autoComplete="name" type="text" name="fullName" value={trialData.fullName} onChange={updateTrialField} placeholder="Full name *" required tabIndex={trialExpanded ? 0 : -1} />
-                </label>
-                <div className="ppd-trial-form__field ppd-trial-form__phone">
-                  <label className="ppd-trial-form__sr-only" htmlFor="ppd-trial-phone">Phone number (optional)</label>
-                  <PhoneInput
-                    country="in"
-                    value={trialData.phone}
-                    onChange={(phone) => updateTrialField({ target: { name: "phone", value: phone } })}
-                    inputProps={{ id: "ppd-trial-phone", name: "phone", autoComplete: "tel", tabIndex: trialExpanded ? 0 : -1, "aria-label": "Phone number (optional)" }}
-                    containerClass="ppd-trial-phone-input"
-                    inputClass="ppd-trial-phone-input__control"
-                    buttonClass="ppd-trial-phone-input__country"
-                    dropdownClass="ppd-trial-phone-input__dropdown"
-                    enableSearch
-                    disableSearchIcon
-                    countryCodeEditable={false}
-                    specialLabel=""
-                    placeholder="Phone number (optional)"
-                  />
-                </div>
-                <label className="ppd-trial-form__field ppd-trial-form__job">
-                  <span className="ppd-trial-form__sr-only">Job title, required</span>
-                  <input autoComplete="organization-title" type="text" name="jobTitle" value={trialData.jobTitle} onChange={updateTrialField} placeholder="Job title *" required tabIndex={trialExpanded ? 0 : -1} />
-                </label>
-                <button className="ppd-trial-form__submit" type="submit" disabled={trialLoading || Boolean(trialStatus)}>
-                  {trialLoading ? "Submitting…" : trialStatus ? "Submitted" : "Get Started"}
-                </button>
-              </div>
-              <p className="ppd-trial-form__disclaimer">By submitting this form, you agree to ProPlus Data&apos;s <Link to="/privacy-policy">Privacy Policy and Terms of Use</Link> any time.</p>
-              <p className="ppd-trial-form__message" role="status" aria-live="polite">{trialError || trialStatus}</p>
-            </form>
+            <a className="ppd-hero-cta" href="/predictable-pipeline">
+              <span className="ppd-hero-cta__label">Let's Build Predictable Pipeline</span>
+              <span className="ppd-hero-cta__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false"><path d="M7 17 17 7M7 7h10v10" /></svg>
+              </span>
+            </a>
             <div className="ppd-home-hero__trust" role="group" aria-label="Customer logos">
               <div className="ppd-home-hero__trust-inner">
                 <span>Trusted by teams at</span>

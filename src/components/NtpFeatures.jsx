@@ -50,8 +50,8 @@ const NtpFeatures = () => {
             visualLabel: feature.visualLabel,
             visualItems: feature.visualItems,
           }))}
-          ariaLabel="Next Tech Purchase features"
-          paginationLabel="Choose a Next Tech Purchase feature"
+          ariaLabel="Next Tech Purchase® features"
+          paginationLabel="Choose a Next Tech Purchase® feature"
         />
       </div>
     </section>

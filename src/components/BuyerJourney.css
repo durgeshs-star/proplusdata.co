@@ -1,0 +1,81 @@
+.ppd-buyer-journey {
+  --journey-blue: #21468d;
+  --journey-ink: #122346;
+  position: relative;
+  overflow: hidden;
+  padding: clamp(2rem, 3vw, 3.25rem) clamp(1rem, 3vw, 2.5rem);
+  border-top: 1px solid #e5ebf4;
+  background: radial-gradient(ellipse at 8% 0%, rgba(208,224,248,.42), transparent 40%), #f5f7fb;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+}
+.ppd-buyer-journey::before { position: absolute; top: -13rem; right: -12rem; width: 30rem; height: 30rem; border: 1px solid rgba(33,70,141,.07); border-radius: 50%; box-shadow: 0 0 0 42px rgba(33,70,141,.025), 0 0 0 84px rgba(33,70,141,.018); content: ""; pointer-events: none; }
+.ppd-buyer-journey__inner { position: relative; width: min(1480px, 100%); margin: 0 auto; }
+.ppd-buyer-journey__top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(420px, .95fr); gap: clamp(2rem, 4vw, 4.5rem); align-items: center; }
+.ppd-buyer-journey__intro { max-width: 800px; }
+.ppd-buyer-journey__eyebrow { display: inline-flex; align-items: center; gap: .6rem; color: var(--journey-blue); font-size: .74rem; font-weight: 800; letter-spacing: .13em; }
+.ppd-buyer-journey__eyebrow i { width: 2.2rem; height: 3px; border-radius: 4px; background: currentColor; }
+.ppd-buyer-journey__intro h2 { margin: .7rem 0 .65rem; color: var(--journey-ink); font-size: clamp(2rem, 3.5vw, 3.3rem); font-weight: 760; letter-spacing: -.055em; line-height: 1.05; }
+.ppd-buyer-journey__intro > p { max-width: 730px; margin: 0; color: #536784; font-size: clamp(.95rem, 1.2vw, 1.1rem); line-height: 1.6; }
+.ppd-buyer-journey__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ppd-buyer-journey__stat { min-width: 0; padding: .15rem clamp(.7rem, 1.2vw, 1.2rem); border-left: 1px solid #cbd5e3; }
+.ppd-buyer-journey__stat > strong { display: block; color: var(--journey-blue); font-size: clamp(2.4rem, 4vw, 3.8rem); font-weight: 600; letter-spacing: -.06em; line-height: 1; }
+.ppd-buyer-journey__stat p { margin: .45rem 0 0; color: #253754; font-size: clamp(.75rem, .95vw, .91rem); line-height: 1.42; }
+.ppd-buyer-journey__stat p strong { color: var(--journey-ink); }
+.ppd-buyer-journey__phases { display: grid; grid-template-columns: 5fr 1.3fr; gap: 1rem; margin: clamp(1.7rem, 2.8vw, 2.7rem) .35rem .7rem; }
+.ppd-buyer-journey__phase { position: relative; display: flex; min-width: 0; min-height: 2.35rem; align-items: center; justify-content: center; color: #5179b7; }
+.ppd-buyer-journey__phase::before { position: absolute; z-index: 0; top: 50%; right: 0; left: 0; height: 2px; background: currentColor; content: ""; opacity: .8; }
+.ppd-buyer-journey__phase::after { position: absolute; top: calc(50% - 4px); right: 1px; width: 8px; height: 8px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; content: ""; transform: rotate(45deg); }
+.ppd-buyer-journey__phase--visible { color: #3b82b7; }
+.ppd-buyer-journey__phase span { position: relative; z-index: 1; padding: .34rem 1rem; border-radius: 99px; background: var(--journey-blue); color: #fff; font-size: .88rem; font-weight: 700; text-align: center; }
+.ppd-buyer-journey__phase--visible span { background: #2878ad; }
+.ppd-buyer-journey__phase small { font-size: .84em; font-weight: 500; }
+.ppd-buyer-journey__stages { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .25rem; margin: 0; padding: 0; list-style: none; }
+.ppd-buyer-journey__stage { position: relative; min-width: 0; min-height: 190px; padding: 1.05rem clamp(.7rem, 1.2vw, 1.2rem) 1rem; overflow: hidden; background: linear-gradient(145deg, #f4f1fc, #eae8f7); color: var(--journey-blue); clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 0 100%, 15px 50%); opacity: 0; transform: translateY(12px); }
+.ppd-buyer-journey__stage:first-child { padding-left: 1.35rem; clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 0 100%); border-radius: 14px 0 0 14px; }
+.ppd-buyer-journey__stage:last-child { border-radius: 0 14px 14px 0; background: linear-gradient(145deg, #e6f3fc, #d9ebfa); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 15px 50%); }
+.ppd-buyer-journey.is-visible .ppd-buyer-journey__stage { animation: ppd-journey-card-in .55s cubic-bezier(.2,.75,.25,1) both; animation-delay: calc(180ms + var(--stage-index) * 125ms); }
+.ppd-buyer-journey__stage-icon { display: inline-flex; height: 2.25rem; align-items: center; }
+.ppd-buyer-journey__stage-number { position: absolute; top: 1.15rem; right: .9rem; color: rgba(33,70,141,.22); font-size: .67rem; font-weight: 800; letter-spacing: .08em; }
+.ppd-buyer-journey__stage h3 { margin: .45rem 0 .35rem; color: #132342; font-size: clamp(.96rem, 1.28vw, 1.2rem); font-weight: 750; letter-spacing: -.03em; line-height: 1.2; }
+.ppd-buyer-journey__stage p { margin: 0; color: #3f506b; font-size: clamp(.78rem, .94vw, .9rem); line-height: 1.45; }
+.ppd-buyer-journey__takeaway { display: flex; min-height: 68px; align-items: center; justify-content: center; gap: clamp(.8rem, 1.7vw, 1.35rem); margin-top: 1.1rem; padding: .85rem 1.25rem; border: 1px solid #e2e8f3; border-radius: 16px; background: linear-gradient(100deg, #f0f3fa, #e7eef9); color: var(--journey-blue); }
+.ppd-buyer-journey__takeaway > svg { flex: 0 0 auto; }
+.ppd-buyer-journey__takeaway-rule { width: 1px; height: 2rem; flex: 0 0 1px; background: #8298ba; }
+.ppd-buyer-journey__takeaway p { margin: 0; color: #152441; font-size: clamp(.95rem, 1.7vw, 1.35rem); font-weight: 750; letter-spacing: -.025em; line-height: 1.32; }
+.ppd-buyer-journey__takeaway p strong { color: var(--journey-blue); }
+@keyframes ppd-journey-card-in { to { opacity: 1; transform: translateY(0); } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .ppd-buyer-journey__stage { transition: filter .2s ease, transform .2s ease; } .ppd-buyer-journey__stage:hover { z-index: 1; filter: saturate(1.12); transform: translateY(-4px); } }
+@media (max-width: 1100px) {
+  .ppd-buyer-journey__top { grid-template-columns: 1fr; gap: 1.4rem; }
+  .ppd-buyer-journey__stats { max-width: 800px; }
+  .ppd-buyer-journey__stage { min-height: 200px; }
+}
+@media (max-width: 800px) {
+  .ppd-buyer-journey { padding: 2.25rem 1.25rem; }
+  .ppd-buyer-journey__stages { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
+  .ppd-buyer-journey__stage, .ppd-buyer-journey__stage:first-child, .ppd-buyer-journey__stage:last-child { min-height: 175px; padding: 1rem; border: 1px solid rgba(33,70,141,.08); border-radius: 14px; clip-path: none; }
+  .ppd-buyer-journey__stage h3 { font-size: 1.08rem; }
+  .ppd-buyer-journey__stage p { font-size: .88rem; }
+}
+@media (max-width: 560px) {
+  .ppd-buyer-journey { padding: 2rem 1rem; }
+  .ppd-buyer-journey__intro h2 { font-size: clamp(1.9rem, 8vw, 2.65rem); }
+  .ppd-buyer-journey__stats { grid-template-columns: 1fr; gap: .7rem; }
+  .ppd-buyer-journey__stat, .ppd-buyer-journey__stat:first-child { display: grid; grid-template-columns: 5rem 1fr; gap: .55rem; align-items: center; padding: 0; border: 0; }
+  .ppd-buyer-journey__stat > strong { font-size: 2.45rem; }
+  .ppd-buyer-journey__stat p { margin: 0; font-size: .86rem; }
+  .ppd-buyer-journey__phases { grid-template-columns: 5fr 1.4fr; gap: .4rem; margin: 1.8rem 0 .65rem; }
+  .ppd-buyer-journey__phase span { padding: .35rem .55rem; font-size: .73rem; }
+  .ppd-buyer-journey__phase small { display: none; }
+  .ppd-buyer-journey__stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ppd-buyer-journey__stage, .ppd-buyer-journey__stage:first-child, .ppd-buyer-journey__stage:last-child { min-height: 160px; padding: .85rem; }
+  .ppd-buyer-journey__stage h3 { font-size: 1rem; }
+  .ppd-buyer-journey__stage p { font-size: .83rem; }
+  .ppd-buyer-journey__takeaway { align-items: flex-start; justify-content: flex-start; gap: .75rem; padding: .9rem; border-radius: 14px; }
+  .ppd-buyer-journey__takeaway > svg { width: 27px; height: 27px; }
+  .ppd-buyer-journey__takeaway-rule { height: 2.6rem; }
+  .ppd-buyer-journey__takeaway p { font-size: .96rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ppd-buyer-journey__stage, .ppd-buyer-journey.is-visible .ppd-buyer-journey__stage { animation: none; opacity: 1; transform: none; transition: none; }
+}

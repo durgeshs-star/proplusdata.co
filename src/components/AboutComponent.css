@@ -2,7 +2,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: clamp(2.5rem, 4vw, 4rem) 0 clamp(4rem, 6vw, 5.5rem);
+  padding: clamp(2.5rem, 4vw, 4rem) 0 clamp(2rem, 3vw, 3rem);
   background:
     radial-gradient(ellipse 32rem 27rem at 78% 48%, rgba(59, 130, 246, 0.12), transparent 72%),
     linear-gradient(120deg, #fbfcff 0%, #f3f7ff 58%, #f8faff 100%);
@@ -366,7 +366,7 @@
 
 @media (max-width: 991.98px) {
   .ppd-about-section {
-    padding: 3rem 0 4.5rem;
+    padding: 2rem 0 2.5rem;
   }
 
   .ppd-about-row {
@@ -401,7 +401,7 @@
 
 @media (max-width: 767.98px) {
   .ppd-about-section {
-    padding: 3rem 0 4.5rem;
+    padding: 2rem 0 2.5rem;
   }
 
   .ppd-about-row {

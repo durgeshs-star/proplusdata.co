@@ -2,7 +2,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: clamp(4.75rem, 8vw, 7.25rem) 0;
+  padding: clamp(2.5rem, 4vw, 3.5rem) 0;
   background: #f7faff;
   color: #0f172a;
 }

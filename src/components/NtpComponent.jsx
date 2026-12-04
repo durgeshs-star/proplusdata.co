@@ -4,7 +4,7 @@ import SolutionHero from "./solutions/SolutionHero";
 export default function NtpComponent() {
   return (
     <SolutionHero
-      eyebrow="Next Tech Purchase"
+      eyebrow="Next Tech Purchase®"
       title={<>Identify Replacement Opportunity with <span>Next Tech Purchase<sup>&reg;</sup></span></>}
     >
       <p>

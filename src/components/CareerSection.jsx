@@ -1,6 +1,24 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
+const jobOpenings = [
+  {
+    id: 1,
+    title: "Voice Specialist",
+    path: "/careers/voice-specialist"
+  },
+  {
+    id: 2,
+    title: "Data Researcher",
+    path: "/careers/web-tech-researcher"
+  },
+  {
+    id: 3,
+    title: "HR Recruiter",
+    path: "/careers/hr-recruiter"
+  }
+];
+
 export default function CareerSection() {
   return (
     <section id="career-openings" className="ppd-careers-openings" aria-labelledby="career-openings-title">
@@ -12,38 +30,16 @@ export default function CareerSection() {
         </header>
 
         <div className="ppd-careers-cards">
-          <article className="ppd-careers-card">
-            <span className="ppd-careers-card__number">01</span>
-            <h3>Voice Specialist</h3>
-            <Link to="/voice-specialist" className="ppd-careers-card__link">
-              Read More
-            </Link>
-          </article>
-
-          <article className="ppd-careers-card">
-            <span className="ppd-careers-card__number">02</span>
-            <h3>Web / Tech Researcher</h3>
-            <Link to="/web-tech-researcher" className="ppd-careers-card__link">
-              Read More
-            </Link>
-          </article>
-
-          <article className="ppd-careers-card">
-            <span className="ppd-careers-card__number">03</span>
-            <h3>Email Marketing Specialist</h3>
-            <Link to="/email-marketing-specialist" className="ppd-careers-card__link">
-              Read More
-            </Link>
-          </article>
+          {jobOpenings.map((job) => (
+            <article key={job.id} className="ppd-careers-card">
+              <span className="ppd-careers-card__number">0{job.id}</span>
+              <h3>{job.title}</h3>
+              <Link to={job.path} className="ppd-careers-card__link">
+                Read More <span aria-hidden="true">→</span>
+              </Link>
+            </article>
+          ))}
         </div>
-
-        {/* <article className="ppd-careers-card">
-          <span className="ppd-careers-card__number">04</span>
-          <h3>Admin Executive</h3>
-          <Link to="/admin-executive" className="ppd-careers-card__link">
-            Read More
-          </Link>
-        </article> */}
       </div>
     </section>
   );

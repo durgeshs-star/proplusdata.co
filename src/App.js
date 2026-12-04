@@ -16,6 +16,9 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import PressReleases from './pages/PressReleases';
 import AboutUs from './pages/AboutUs';
 import Careers from './pages/Careers';
+import VoiceSpecialistPage from './pages/VoiceSpecialistPage';
+import WebTechPage from './pages/WebTechPage';
+import HRRecruiterPage from './pages/HRRecruiterPage';
 import Blogs from './pages/Blogs';
 import Conferences from './pages/Conferences';
 import Blog1Details from './pages/Blog1Details';
@@ -89,6 +92,8 @@ import TechnographicsOutdated from './pages/TechnographicsOutdated';
 import './components/BlogArticleTheme.css';
 import BlogPostNavigation from './components/BlogPostNavigation';
 import RouteSeo from './components/RouteSeo';
+import PredictablePipelinePage from './pages/PredictablePipelinePage';
+import GtmWrapped2026 from './pages/GtmWrapped2026';
 
 
 
@@ -103,6 +108,9 @@ function App() {
      <Routes>
         {/* English Pages */}
        <Route path ="/" element = {<Home/>} />
+       <Route path="/2026-gtm-wrapped" element={<GtmWrapped2026 />} />
+       <Route path="/2026-gtm-report-card" element={<GtmWrapped2026 />} />
+       <Route path ="/predictable-pipeline" element = {<PredictablePipelinePage/>} />
        <Route path ="/technographics" element = {<TechnographicsData/>} />
        <Route path ="/contact-data" element = {<ContactData/>} />
        <Route path ="/intent-data" element = {<IntentData/>} />
@@ -118,6 +126,9 @@ function App() {
        <Route path ="/press-releases" element = {<PressReleases/>} />
        <Route path ="/about-us" element = {<AboutUs/>} />
        <Route path ="/careers" element = {<Careers/>} />
+       <Route path ="/careers/voice-specialist" element = {<VoiceSpecialistPage/>} />
+       <Route path ="/careers/web-tech-researcher" element = {<WebTechPage/>} />
+       <Route path ="/careers/hr-recruiter" element = {<HRRecruiterPage/>} />
        <Route path ="/blogs" element = {<Blogs/>} />
        <Route path ="/blog1details" element = {<Blog1Details/>} />
        <Route path ="/blog2details" element = {<Blog2Details/>} />
@@ -135,8 +146,8 @@ function App() {
        <Route path ="/accelerating-asean-market-penetration" element = {<AcceleratingAseanMarketPenetration/>} />
        <Route path ="/the-power-of-proplus-data-dashboard" element = {<ThePowerOfProplusDataDashboard/>} />
        <Route path ="/proplus-data-cloud-success" element = {<ProplusDataCloudSuccess/>} />
-       {/* <Route path ="/admin-executive" element = {<AdminExecutive/>} />
-       <Route path ="/executive-assistant" element = {<ExecutiveAssistant/>} /> */}
+        {/* <Route path ="/admin-executive" element = {<AdminExecutive/>} />
+        <Route path ="/executive-assistant" element = {<ExecutiveAssistant/>} /> */}
        <Route path='/book-meeting' element = {<BookMeeting/>}/>
       {/* <Route path='/playbook' element = {<PlayBook/>}/> */}
       <Route path='/flipbook-viewers' element = {<FlipbookViewers/>}/>

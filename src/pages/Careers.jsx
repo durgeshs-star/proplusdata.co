@@ -2,6 +2,7 @@ import { Helmet } from 'react-helmet-async';
 import Header1 from '../components/Header1'
 import Footer from '../components/Footer'
 import CareerComponent from '../components/CareerComponent'
+import CareerSection from '../components/CareerSection'
 import '../components/Careers.css'
 import '../components/CompanyPages.css'
 
@@ -22,7 +23,7 @@ export default function Careers() {
           </Helmet>
       <Header1/>
       <CareerComponent/>
-      {/* <CareerSection/> */}
+      <CareerSection/>
       <Footer/>
 
     </div>

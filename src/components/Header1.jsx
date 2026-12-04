@@ -9,6 +9,7 @@ import {
 
 export default function Header1({ darkMode = false }) {
   const { pathname } = useLocation();
+  const [isDecember, setIsDecember] = useState(() => new Date().getMonth() === 11);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -16,6 +17,12 @@ export default function Header1({ darkMode = false }) {
     const handleScroll = () => setScrolled(window.scrollY > 50);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const updateSeasonalLogo = () => setIsDecember(new Date().getMonth() === 11);
+    const timer = window.setInterval(updateSeasonalLogo, 60_000);
+    return () => window.clearInterval(timer);
   }, []);
 
   const toggleMenu = () => {
@@ -40,7 +47,10 @@ export default function Header1({ darkMode = false }) {
 
           {/* Logo */}
           <Link to="/" className="logo" onClick={closeMenu}>
-            <img src={darkMode ? "/assets/images/white-logo.png" : "/assets/images/logo.png"} alt="Logo" />
+            <img
+              src={isDecember && !darkMode ? "/assets/images/christmes-logo.gif" : darkMode ? "/assets/images/white-logo.png" : "/assets/images/logo.png"}
+              alt="ProPlus Data"
+            />
           </Link>
 
           {/* Hamburger */}
@@ -91,11 +101,11 @@ export default function Header1({ darkMode = false }) {
               </ul>
             </li>
 
-            {/* <li>
+            <li>
               <Link className={currentPageClass("/predictable-pipeline")} aria-current={currentPageClass("/predictable-pipeline") ? "page" : undefined} to="/predictable-pipeline" onClick={closeMenu} style={{ whiteSpace: "nowrap" }}>
                 Predictable Pipeline
               </Link>
-            </li> */}
+            </li>
 
             <li className={`dropdown${openDropdown === "resources" ? " is-open" : ""}`}>
               <button type="button" className="nav-dropdown-trigger" onClick={() => toggleDropdown("resources")} aria-expanded={openDropdown === "resources"}>
@@ -129,24 +139,32 @@ export default function Header1({ darkMode = false }) {
                 <Link to="https://revenuegtm.co/">RevenueGTM</Link>
             </li> 
             <li className="get-started--mobile">
-              <a
-                className="dtbtn"
-                href="https://nexora.proplusdata.co/login"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Get Free Access
-              </a>
+              <div className="proplus-header__trial-wrap">
+                <a
+                  className="dtbtn"
+                  href="https://nexora.proplusdata.co/login"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className="proplus-header__nexora-cta">
+                    <img src="/assets/images/NEXORA-BLUE-LOGO.png" alt="Nexora, powered by ProPlus Data" />
+                  </span>
+                </a>
+              </div>
             </li>
           </ul>
-          <a
-            className="dtbtn proplus-header__trial"
-            href="https://nexora.proplusdata.co/login"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Get Free Access
-          </a>
+          <div className="proplus-header__trial-wrap proplus-header__trial-wrap--desktop">
+            <a
+              className="dtbtn"
+              href="https://nexora.proplusdata.co/login"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span className="proplus-header__nexora-cta">
+                <img src="/assets/images/NEXORA-BLUE-LOGO.png" alt="Nexora, powered by ProPlus Data" />
+              </span>
+            </a>
+          </div>
         </div>
       </div>
     </header>

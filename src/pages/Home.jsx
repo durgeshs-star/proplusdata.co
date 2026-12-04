@@ -82,9 +82,9 @@ export default function Home() {
 
       <Hero1 />
 
-      <Flipbox />
-
       <NexoraShowcase />
+
+      <Flipbox />
 
       <WhyProPlusData />
 

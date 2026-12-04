@@ -2,7 +2,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: clamp(4.5rem, 8vw, 7rem) 0;
+  padding: clamp(2.5rem, 4vw, 3.5rem) 0;
   background:
     radial-gradient(ellipse 35rem 20rem at 50% 48%, rgba(37, 99, 235, 0.07), transparent 76%),
     #f7faff;
