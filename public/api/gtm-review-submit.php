@@ -101,9 +101,21 @@ foreach ($ratings as $rating) {
     if (!is_int($rating) || $rating < 1 || $rating > 5) respond(422, ['error' => 'Each answer must be a rating from 1 to 5.']);
 }
 
-$spreadsheetId = ppd_get_env('GOOGLE_SHEETS_SPREADSHEET_ID');
-$serviceEmail = ppd_get_env('GOOGLE_SERVICE_ACCOUNT_EMAIL');
-$privateKey = str_replace('\\n', "\n", ppd_get_env('GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY'));
+$sheetsConfig = [];
+foreach ([dirname(__DIR__, 2) . '/gtm-sheets-config.php', __DIR__ . '/gtm-sheets-config.php'] as $configPath) {
+    if (is_file($configPath)) {
+        $loaded = require $configPath;
+        if (is_array($loaded)) {
+            $sheetsConfig = $loaded;
+            break;
+        }
+    }
+}
+
+$spreadsheetId = ppd_get_env('GOOGLE_SHEETS_SPREADSHEET_ID') ?: trim((string) ($sheetsConfig['spreadsheet_id'] ?? ''));
+$serviceEmail = ppd_get_env('GOOGLE_SERVICE_ACCOUNT_EMAIL') ?: trim((string) ($sheetsConfig['service_email'] ?? ''));
+$rawPrivateKey = ppd_get_env('GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY') ?: (string) ($sheetsConfig['private_key'] ?? '');
+$privateKey = str_replace('\\n', "\n", $rawPrivateKey);
 if ($spreadsheetId === '' || $serviceEmail === '' || $privateKey === '') {
     error_log('GTM Google Sheets environment variables are missing.');
     respond(503, ['error' => 'Review saving is not configured yet. Please contact ProPlus Data.']);
