@@ -155,7 +155,7 @@ export default function Header1({ darkMode = false }) {
           </ul>
           <div className="proplus-header__trial-wrap proplus-header__trial-wrap--desktop">
             <a
-              className="dtbtn"
+              className="dtbtn proplus-header__trial"
               href="https://nexora.proplusdata.co/login"
               target="_blank"
               rel="noopener noreferrer"

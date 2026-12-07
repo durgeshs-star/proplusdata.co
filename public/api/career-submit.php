@@ -1,4 +1,6 @@
 <?php
+use PHPMailer\PHPMailer\PHPMailer;
+
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type');
@@ -8,9 +10,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit();
 }
 
-header('Content-Type: application/json');
+header('Content-Type: application/json; charset=UTF-8');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
     echo json_encode(['success' => false, 'message' => 'Invalid request method']);
     exit();
 }
@@ -25,141 +28,148 @@ try {
     }
 
     // Sanitize inputs
-    $fullName = htmlspecialchars(strip_tags(trim($_POST['fullName'])));
-    $email = filter_var(trim($_POST['email']), FILTER_SANITIZE_EMAIL);
-    $phone = htmlspecialchars(strip_tags(trim($_POST['phone'])));
-    $position = htmlspecialchars(strip_tags(trim($_POST['position'])));
-    $experience = isset($_POST['experience']) ? htmlspecialchars(strip_tags(trim($_POST['experience']))) : '';
-    $coverLetter = isset($_POST['coverLetter']) ? htmlspecialchars(strip_tags(trim($_POST['coverLetter']))) : '';
+    $fullName = trim((string) $_POST['fullName']);
+    $email = filter_var(trim((string) $_POST['email']), FILTER_VALIDATE_EMAIL);
+    $phone = trim((string) $_POST['phone']);
+    $position = trim((string) $_POST['position']);
+    $experience = isset($_POST['experience']) ? trim((string) $_POST['experience']) : '';
+    $coverLetter = isset($_POST['coverLetter']) ? trim((string) $_POST['coverLetter']) : '';
 
-    // Validate email
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    if (!$email) {
         throw new Exception('Invalid email address');
     }
 
     // Handle file upload
-    $resumePath = '';
+    $fullResumePath = '';
+    $originalFileName = '';
     if (isset($_FILES['resume']) && $_FILES['resume']['error'] === UPLOAD_ERR_OK) {
         $file = $_FILES['resume'];
 
-        // Validate file type
-        $allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+        $allowedTypes = [
+            'application/pdf',
+            'application/msword',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        ];
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
         $mimeType = finfo_file($finfo, $file['tmp_name']);
         finfo_close($finfo);
 
-        if (!in_array($mimeType, $allowedTypes)) {
+        if (!in_array($mimeType, $allowedTypes, true)) {
             throw new Exception('Invalid file type. Only PDF and Word documents are allowed.');
         }
 
-        // Validate file size (max 5MB)
         if ($file['size'] > 5 * 1024 * 1024) {
             throw new Exception('File size exceeds 5MB limit');
         }
 
-        // Generate unique filename
-        $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
-        $uniqueName = uniqid('resume_', true) . '.' . $extension;
+        $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        $uniqueName = uniqid('resume_', true) . ($extension !== '' ? '.' . $extension : '');
         $uploadDir = __DIR__ . '/../uploads/resumes/';
 
-        // Create upload directory if it doesn't exist
         if (!is_dir($uploadDir)) {
             mkdir($uploadDir, 0755, true);
         }
 
-        $resumePath = $uploadDir . $uniqueName;
-
-        if (!move_uploaded_file($file['tmp_name'], $resumePath)) {
+        $targetPath = $uploadDir . $uniqueName;
+        if (!move_uploaded_file($file['tmp_name'], $targetPath)) {
             throw new Exception('Failed to upload file');
         }
 
-        $resumePath = 'uploads/resumes/' . $uniqueName;
+        $fullResumePath = $targetPath;
+        $originalFileName = basename($file['name']);
     }
 
-    // Store submission in database or send email
-    // For now, we'll send an email notification
-    $to = 'hr@proplusdata.co';
-    $subject = 'New Career Application: ' . $position;
+    // Locate PHPMailer
+    $phpmailerFiles = ['Exception.php', 'PHPMailer.php', 'SMTP.php'];
+    $phpmailerCandidates = [
+        dirname(__DIR__, 2) . '/PHPMailer',
+        dirname(__DIR__) . '/PHPMailer',
+        __DIR__ . '/PHPMailer',
+    ];
+    $phpmailerDirectory = null;
 
-    $message = "
-    <html>
-    <head>
-        <title>New Career Application</title>
-    </head>
-    <body>
-        <h2>Career Application Details</h2>
-        <p><strong>Position:</strong> $position</p>
-        <p><strong>Full Name:</strong> $fullName</p>
-        <p><strong>Email:</strong> $email</p>
-        <p><strong>Phone:</strong> $phone</p>
-        <p><strong>Experience:</strong> $experience</p>
-        <p><strong>Cover Letter:</strong></p>
-        <p>$coverLetter</p>
-    </body>
-    </html>
-    ";
-
-    $headers = "MIME-Version: 1.0\r\n";
-    $headers .= "Content-type: text/html; charset=UTF-8\r\n";
-    $headers .= "From: careers@proplusdata.co\r\n";
-
-    // Attach resume file if exists
-    if (!empty($resumePath)) {
-        $fullResumePath = __DIR__ . '/../' . $resumePath;
-        if (file_exists($fullResumePath)) {
-            $fileContent = file_get_contents($fullResumePath);
-            $fileData = chunk_split(base64_encode($fileContent));
-            $fileName = basename($fullResumePath);
-
-            $headers .= "Content-Type: multipart/mixed; boundary=\"boundary\"\r\n";
-
-            $message = "--boundary\r\n";
-            $message .= "Content-Type: text/html; charset=UTF-8\r\n\r\n";
-            $message .= "
-            <html>
-            <head>
-                <title>New Career Application</title>
-            </head>
-            <body>
-                <h2>Career Application Details</h2>
-                <p><strong>Position:</strong> $position</p>
-                <p><strong>Full Name:</strong> $fullName</p>
-                <p><strong>Email:</strong> $email</p>
-                <p><strong>Phone:</strong> $phone</p>
-                <p><strong>Experience:</strong> $experience</p>
-                <p><strong>Cover Letter:</strong></p>
-                <p>$coverLetter</p>
-            </body>
-            </html>
-            \r\n";
-            $message .= "--boundary\r\n";
-            $message .= "Content-Type: application/octet-stream; name=\"$fileName\"\r\n";
-            $message .= "Content-Transfer-Encoding: base64\r\n";
-            $message .= "Content-Disposition: attachment; filename=\"$fileName\"\r\n\r\n";
-            $message .= "$fileData\r\n";
-            $message .= "--boundary--";
+    foreach ($phpmailerCandidates as $candidate) {
+        $allFilesExist = true;
+        foreach ($phpmailerFiles as $file) {
+            if (!is_file($candidate . '/' . $file)) {
+                $allFilesExist = false;
+                break;
+            }
+        }
+        if ($allFilesExist) {
+            $phpmailerDirectory = $candidate;
+            break;
         }
     }
 
-    // Send email
-    if (!mail($to, $subject, $message, $headers)) {
-        // Email failed, but still log the submission
-        error_log('Failed to send career application email');
+    if ($phpmailerDirectory === null) {
+        error_log('Career application email not sent: PHPMailer files were not found.');
+        http_response_code(500);
+        echo json_encode(['success' => false, 'message' => 'Email service is temporarily unavailable. Please try again later.']);
+        exit();
     }
 
-    // You can also store in a database here
-    // Example: Insert into MySQL database
+    require_once $phpmailerDirectory . '/Exception.php';
+    require_once $phpmailerDirectory . '/PHPMailer.php';
+    require_once $phpmailerDirectory . '/SMTP.php';
+
+    $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $safePosition = $escape($position);
+    $safeName = $escape($fullName);
+    $safeEmail = $escape($email);
+    $safePhone = $escape($phone);
+    $safeExperience = $experience === '' ? 'Not provided' : $escape($experience);
+    $safeCoverLetter = $coverLetter === '' ? 'Not provided' : nl2br($escape($coverLetter));
+
+    $subject = 'New Career Application: ' . $position;
+    $body = '<!doctype html><html><body>'
+        . '<h2>Career Application Details</h2>'
+        . "<p><strong>Position:</strong> {$safePosition}</p>"
+        . "<p><strong>Full Name:</strong> {$safeName}</p>"
+        . "<p><strong>Email:</strong> {$safeEmail}</p>"
+        . "<p><strong>Phone:</strong> {$safePhone}</p>"
+        . "<p><strong>Experience:</strong> {$safeExperience}</p>"
+        . '<p><strong>Cover Letter:</strong></p>'
+        . "<p>{$safeCoverLetter}</p>"
+        . '</body></html>';
+
+    $mail = new PHPMailer(true);
+    $mail->isSMTP();
+    $mail->Host = "smtpout.secureserver.net";
+    $mail->SMTPAuth = true;
+    $mail->Username = "info@proplusdata.co";
+    $mail->Password = "Info@2024";
+    $mail->Port = 465;
+    $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+    $mail->CharSet = 'UTF-8';
+    $mail->setFrom("info@proplusdata.co", "ProPlus Data Careers");
+    $mail->addAddress('hr@proplusdata.co');
+    $mail->addReplyTo($email, $fullName);
+    $mail->isHTML(true);
+    $mail->Subject = $subject;
+    $mail->Body = $body;
+    $mail->AltBody = "New Career Application: {$position}\n"
+        . "Full Name: {$fullName}\n"
+        . "Email: {$email}\n"
+        . "Phone: {$phone}\n"
+        . "Experience: " . ($experience === '' ? 'Not provided' : $experience) . "\n"
+        . "Cover Letter:\n" . ($coverLetter === '' ? 'Not provided' : $coverLetter);
+
+    if ($fullResumePath !== '' && is_file($fullResumePath)) {
+        $mail->addAttachment($fullResumePath, $originalFileName);
+    }
+
+    $mail->send();
 
     echo json_encode([
         'success' => true,
-        'message' => 'Application submitted successfully'
+        'message' => 'Application submitted successfully',
     ]);
-
-} catch (Exception $e) {
-    http_response_code(400);
+} catch (Throwable $e) {
+    error_log('Career application error: ' . $e->getMessage());
+    http_response_code(500);
     echo json_encode([
         'success' => false,
-        'message' => $e->getMessage()
+        'message' => $e->getMessage(),
     ]);
 }
-?>

@@ -60,7 +60,7 @@ const ContactInfo = () => {
       "rediffmail.com",
       "icloud.com"
     ];
-    const domain = email.split("@")[1];
+    const domain = (email.split("@")[1] || "").toLowerCase();
 
     if (blockedDomains.includes(domain)) {
       setIsSubmitting(false);
@@ -69,20 +69,23 @@ const ContactInfo = () => {
     }
 
     try {
-      const formDataToSend = new FormData();
-      formDataToSend.append('name', formData.name);
-      formDataToSend.append('email', formData.email);
-      formDataToSend.append('subject', formData.subject);
-      formDataToSend.append('message', formData.message);
-      formDataToSend.append('access_key', '9df4c372-c813-4806-97bb-685a8358a058');
-      formDataToSend.append('redirect', '/thankyou');
-
       const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        body: formDataToSend
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: '9df4c372-c813-4806-97bb-685a8358a058',
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          subject: formData.subject.trim(),
+          message: formData.message.trim(),
+        }),
       });
+      const result = await response.json().catch(() => null);
 
-      if (response.ok) {
+      if (response.ok && result?.success) {
         setSubmitStatus('success');
         setFormData({
           name: '',
@@ -92,7 +95,7 @@ const ContactInfo = () => {
         });
       } else {
         setSubmitStatus('error');
-        alert('Failed to submit form. Please try again.');
+        alert(result?.message || 'Failed to submit form. Please try again.');
       }
     } catch (error) {
       setSubmitStatus('error');

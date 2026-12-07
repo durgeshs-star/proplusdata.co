@@ -347,7 +347,7 @@ export default function CareerForm({ position }) {
             className="ppd-career-form-submit"
             disabled={isSubmitting}
           >
-            {isSubmitting ? 'Submitting...' : 'Continue'}
+            {isSubmitting ? 'Submitting...' : 'Apply'}
           </button>
         </form>
       )}

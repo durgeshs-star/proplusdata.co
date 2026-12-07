@@ -9,7 +9,7 @@ const processSteps = [
         Cut through the noise and bring your teams closer to the accounts and opportunities with the strongest potential to drive revenue.
       </>
     ),
-    image: "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1400&q=85",
+    image: "/assets/images/process-focus.jpg",
     alt: "Team focusing on high-potential accounts and revenue opportunities",
     label: "Revenue focus",
     visualHeading: "Where to focus",
@@ -19,7 +19,7 @@ const processSteps = [
   {
     title: "Turn Change Into Opportunity",
     description: <>Technology shifts, upcoming renewals, and evolving buying behavior can signal what comes next. ProPlus Data helps you spot the moments worth acting on.</>,
-    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1400&q=85",
+    image: "/assets/images/process-change.jpg",
     alt: "Technology signals and account changes surfaced in an analytics dashboard",
     label: "Change signals",
     visualHeading: "Signals worth acting on",
@@ -33,7 +33,7 @@ const processSteps = [
         Connect market intelligence with action, so your marketing and sales teams can prioritize smarter, engage with greater relevance, and create stronger pipeline outcomes.
       </>
     ),
-    image: "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1400&q=85",
+    image: "/assets/images/process-direction.jpg",
     alt: "Marketing and sales teams aligning around market intelligence and pipeline priorities",
     label: "Revenue direction",
     visualHeading: "Intelligence into action",
