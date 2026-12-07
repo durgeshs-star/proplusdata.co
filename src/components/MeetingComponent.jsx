@@ -18,7 +18,7 @@ const MeetingComponent = () => {
               action="https://api.web3forms.com/submit"
               method="POST"
             >
-              <input type="hidden" name="redirect" value="/thankyou" />
+              <input type="hidden" name="redirect" value="https://proplusdata.co/thankyou" />
               <input type="hidden" name="access_key" value="9df4c372-c813-4806-97bb-685a8358a058" />
               <input type="hidden" name="phone" value={phone} /> {/* <-- Hidden input to capture phone */}
               

@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');
+require_once __DIR__ . '/mail-helper.php';
 
 function respond(int $status, array $body): void
 {
@@ -100,9 +101,9 @@ foreach ($ratings as $rating) {
     if (!is_int($rating) || $rating < 1 || $rating > 5) respond(422, ['error' => 'Each answer must be a rating from 1 to 5.']);
 }
 
-$spreadsheetId = trim((string) getenv('GOOGLE_SHEETS_SPREADSHEET_ID'));
-$serviceEmail = trim((string) getenv('GOOGLE_SERVICE_ACCOUNT_EMAIL'));
-$privateKey = str_replace('\\n', "\n", (string) getenv('GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY'));
+$spreadsheetId = ppd_get_env('GOOGLE_SHEETS_SPREADSHEET_ID');
+$serviceEmail = ppd_get_env('GOOGLE_SERVICE_ACCOUNT_EMAIL');
+$privateKey = str_replace('\\n', "\n", ppd_get_env('GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY'));
 if ($spreadsheetId === '' || $serviceEmail === '' || $privateKey === '') {
     error_log('GTM Google Sheets environment variables are missing.');
     respond(503, ['error' => 'Review saving is not configured yet. Please contact ProPlus Data.']);
@@ -224,7 +225,7 @@ try {
             ['repeatCell' => ['range' => ['sheetId' => $overviewId, 'startRowIndex' => 0, 'endRowIndex' => 1, 'startColumnIndex' => 0, 'endColumnIndex' => 3], 'cell' => ['userEnteredFormat' => ['backgroundColor' => ['red' => 0.035, 'green' => 0.055, 'blue' => 0.12], 'textFormat' => ['foregroundColor' => ['red' => 0.75, 'green' => 1, 'blue' => 0.38], 'bold' => true, 'fontSize' => 20], 'verticalAlignment' => 'MIDDLE']], 'fields' => 'userEnteredFormat']],
             ['mergeCells' => ['range' => ['sheetId' => $overviewId, 'startRowIndex' => 0, 'endRowIndex' => 1, 'startColumnIndex' => 0, 'endColumnIndex' => 3], 'mergeType' => 'MERGE_ALL']],
             ['repeatCell' => ['range' => ['sheetId' => $overviewId, 'startRowIndex' => 6, 'endRowIndex' => 7, 'startColumnIndex' => 0, 'endColumnIndex' => 3], 'cell' => ['userEnteredFormat' => ['backgroundColor' => ['red' => 0.035, 'green' => 0.055, 'blue' => 0.12], 'textFormat' => ['foregroundColor' => ['red' => 0.75, 'green' => 1, 'blue' => 0.38], 'bold' => true], 'verticalAlignment' => 'MIDDLE']], 'fields' => 'userEnteredFormat']],
-            ['repeatCell' => ['range' => ['sheetId' => $overviewId, 'startRowIndex' => 7, 'endRowIndex' => 13, 'startColumnIndex' => 1, 'endColumnIndex' => 2], 'cell' => ['userEnteredFormat' => ['numberFormat' => ['type' => 'NUMBER', 'pattern' => '0.00'], 'textFormat' => ['bold' => true, 'foregroundColor' => ['red' => 0.35, 'green' => 0.55, 'blue' => 0.05]]], 'fields' => 'userEnteredFormat.numberFormat,userEnteredFormat.textFormat']],
+            ['repeatCell' => ['range' => ['sheetId' => $overviewId, 'startRowIndex' => 7, 'endRowIndex' => 13, 'startColumnIndex' => 1, 'endColumnIndex' => 2], 'cell' => ['userEnteredFormat' => ['numberFormat' => ['type' => 'NUMBER', 'pattern' => '0.00'], 'textFormat' => ['bold' => true, 'foregroundColor' => ['red' => 0.35, 'green' => 0.55, 'blue' => 0.05]]]], 'fields' => 'userEnteredFormat.numberFormat,userEnteredFormat.textFormat']],
             ['updateDimensionProperties' => ['range' => ['sheetId' => $overviewId, 'dimension' => 'COLUMNS', 'startIndex' => 0, 'endIndex' => 1], 'properties' => ['pixelSize' => 300], 'fields' => 'pixelSize']],
             ['updateDimensionProperties' => ['range' => ['sheetId' => $overviewId, 'dimension' => 'COLUMNS', 'startIndex' => 1, 'endIndex' => 3], 'properties' => ['pixelSize' => 160], 'fields' => 'pixelSize']],
             ['updateDimensionProperties' => ['range' => ['sheetId' => $overviewId, 'dimension' => 'ROWS', 'startIndex' => 0, 'endIndex' => 1], 'properties' => ['pixelSize' => 48], 'fields' => 'pixelSize']],

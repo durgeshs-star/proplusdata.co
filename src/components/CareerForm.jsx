@@ -183,9 +183,9 @@ export default function CareerForm({ position }) {
         body: formDataToSend
       });
 
-      const result = await response.json();
+      const result = await response.json().catch(() => null);
 
-      if (result.success) {
+      if (response.ok && result?.success) {
         setSubmitStatus('success');
         // Reset form
         setFormData({
@@ -199,7 +199,7 @@ export default function CareerForm({ position }) {
         });
       } else {
         setSubmitStatus('error');
-        alert(result.message || 'Failed to submit application');
+        alert(result?.message || 'Failed to submit application');
       }
     } catch (error) {
       setSubmitStatus('error');
