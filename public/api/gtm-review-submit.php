@@ -95,7 +95,7 @@ $input = json_decode(file_get_contents('php://input') ?: '', true);
 $email = trim((string) ($input['email'] ?? ''));
 $answers = $input['answers'] ?? null;
 if (!isCorporateEmail($email)) respond(422, ['error' => 'Enter a valid corporate email address.']);
-if (!is_array($answers) || count($answers) !== 26) respond(422, ['error' => 'The review must include all 26 answers.']);
+if (!is_array($answers) || count($answers) !== 7) respond(422, ['error' => 'The review must include all 7 answers.']);
 $ratings = array_values($answers);
 foreach ($ratings as $rating) {
     if (!is_int($rating) || $rating < 1 || $rating > 5) respond(422, ['error' => 'Each answer must be a rating from 1 to 5.']);
@@ -122,49 +122,36 @@ if ($spreadsheetId === '' || $serviceEmail === '' || $privateKey === '') {
 }
 
 $categories = [
-    ['Targeting & Data Intelligence', [
-        'How accurately did you identify accounts that fit your ideal customer profile?',
-        'How confident were you in the quality and freshness of your B2B data?',
-        'Did you know which technologies your target accounts were using?',
-        "How effectively did you identify changes in your prospects' technology environments?",
-        'How often did your team use account intelligence instead of assumptions to prioritize prospects?',
+    ['Market Signals & Revenue Opportunities', [
+        'How well did your team connect the dots between market signals, buyer activity, and revenue opportunities?',
     ]],
-    ['Buying Signals & Intent', [
-        'How effectively did you identify buying signals before prospects entered your pipeline?',
-        'Did your team distinguish genuine buying interest from general content engagement?',
-        'How well did you identify accounts actively researching solutions in your category?',
-        'How effectively did you connect intent signals with actual account-level opportunities?',
-        'How often did your sales team engage prospects at the right moment?',
+    ['Technology Replacement Opportunities', [
+        'How effectively did your team identify technology replacement opportunities across target accounts to drive competitive wins?',
     ]],
-    ['Renewal Intelligence & Timing', [
-        "Did you know when your target accounts' technology contracts were approaching renewal?",
-        'How early did your team identify upcoming renewal opportunities?',
-        'How effectively did you identify competitor replacement opportunities?',
-        'Did your team use contract timelines to prioritize sales conversations?',
+    ['Renewals, New Logos & Retention', [
+        'How well did you stay ahead of upcoming renewals, win new logos, and reduce churn without last-minute surprises?',
+    ]],
+    ['Product-Level Buying Signals', [
+        'How well did your team spot product-level buying signals before prospects made their intentions obvious?',
     ]],
     ['Buying Group Intelligence', [
-        "How well did you understand the people involved in your prospects' buying decisions?",
-        'Did you identify decision-makers beyond your primary point of contact?',
-        'How effectively did you map different buying roles within target accounts?',
-        'How well did your outreach reflect the priorities of different stakeholders?',
+        'How well did you identify the right decision-makers and influencers within your target accounts?',
     ]],
-    ['Sales & Marketing Alignment', [
-        'How aligned were Sales and Marketing on target account priorities?',
-        'How effectively did your teams convert marketing insights into sales conversations?',
-        'How well did your teams coordinate account-based engagement?',
-        'How effectively did you measure the contribution of data and intelligence to pipeline development?',
+    ['Future Technology Investments', [
+        'How well did you identify future technology investments that could create new revenue opportunities?',
     ]],
-    ['AI, GTM Strategy & Execution', [
-        'How effectively did your team use AI to improve GTM decisions?',
-        'How well did you identify potential next-technology purchase opportunities?',
-        'How confident were you in identifying emerging revenue opportunities before competitors?',
-        'How prepared is your GTM strategy to turn market intelligence into revenue opportunities in 2027?',
+    ['Pipeline Predictability', [
+        'How predictable was your pipeline this year? Did you stay in control, or did it keep you guessing?',
     ]],
 ];
+$headers = ['Submitted at', 'Corporate email', 'Total score / 35', 'GTM profile'];
+foreach ($categories as [$name]) $headers[] = $name . ' score';
+$questionNumber = 1;
+foreach ($categories as [, $questions]) foreach ($questions as $question) $headers[] = sprintf('Q%02d · %s', $questionNumber++, $question);
 
 try {
     $score = array_sum($ratings);
-    $bands = [[118, 'THE INTELLIGENCE-LED GTM'], [105, 'THE STRATEGIC GTM'], [79, 'THE DATA-INFORMED GTM'], [53, 'THE DEVELOPING GTM'], [26, 'THE REACTIVE GTM']];
+    $bands = [[32, 'THE INTELLIGENCE-LED GTM'], [29, 'THE STRATEGIC GTM'], [22, 'THE DATA-INFORMED GTM'], [15, 'THE DEVELOPING GTM'], [7, 'THE REACTIVE GTM']];
     $profile = 'THE REACTIVE GTM';
     foreach ($bands as [$minimum, $title]) if ($score >= $minimum) { $profile = $title; break; }
     $dimensionScores = [];
@@ -185,24 +172,45 @@ try {
         $requests[] = ['updateSpreadsheetProperties' => ['properties' => ['title' => '2026 GTM Review'], 'fields' => 'title']];
     }
     foreach (['Overview', 'Responses'] as $title) {
-        if (!isset($knownSheets[$title])) $requests[] = ['addSheet' => ['properties' => ['title' => $title, 'gridProperties' => ['hideGridlines' => true, 'frozenRowCount' => 1, 'columnCount' => $title === 'Responses' ? 36 : 26]]]];
+        if (!isset($knownSheets[$title])) $requests[] = ['addSheet' => ['properties' => ['title' => $title, 'gridProperties' => ['hideGridlines' => true, 'frozenRowCount' => 1, 'columnCount' => $title === 'Responses' ? 18 : 26]]]];
     }
     if ($requests) sheetRequest('POST', $spreadsheetUrl . ':batchUpdate', $token, ['requests' => $requests]);
     if (!isset($knownSheets['Overview']) || !isset($knownSheets['Responses'])) {
         $metadata = sheetRequest('GET', $spreadsheetUrl . '?fields=sheets(properties(sheetId,title))', $token);
         foreach (($metadata['sheets'] ?? []) as $sheet) $knownSheets[$sheet['properties']['title']] = (int) $sheet['properties']['sheetId'];
     }
+    if (isset($knownSheets['Responses'])) {
+        $existingHeader = sheetRequest('GET', $spreadsheetUrl . '/values/' . rawurlencode('Responses!A1:R1'), $token);
+        if (!empty($existingHeader['values']) && array_values($existingHeader['values'][0]) !== $headers) {
+            $requests = [];
+            foreach (['Overview', 'Responses'] as $title) {
+                if (!isset($knownSheets[$title])) continue;
+                $archiveTitle = $title . ' Archive (previous format)';
+                $archiveNumber = 1;
+                while (isset($knownSheets[$archiveTitle])) $archiveTitle = $title . ' Archive (previous format) ' . $archiveNumber++;
+                $requests[] = ['updateSheetProperties' => [
+                    'properties' => ['sheetId' => $knownSheets[$title], 'title' => $archiveTitle],
+                    'fields' => 'title',
+                ]];
+            }
+            foreach (['Overview', 'Responses'] as $title) {
+                $requests[] = ['addSheet' => ['properties' => [
+                    'title' => $title,
+                    'gridProperties' => ['hideGridlines' => true, 'frozenRowCount' => 1, 'columnCount' => $title === 'Responses' ? 18 : 26],
+                ]]];
+            }
+            sheetRequest('POST', $spreadsheetUrl . ':batchUpdate', $token, ['requests' => $requests]);
+            $metadata = sheetRequest('GET', $spreadsheetUrl . '?fields=sheets(properties(sheetId,title))', $token);
+            $knownSheets = [];
+            foreach (($metadata['sheets'] ?? []) as $sheet) $knownSheets[$sheet['properties']['title']] = (int) $sheet['properties']['sheetId'];
+        }
+    }
     if (!isset($knownSheets['Overview'], $knownSheets['Responses'])) throw new RuntimeException('The review worksheets could not be created.');
     $overviewId = $knownSheets['Overview'];
     $responsesId = $knownSheets['Responses'];
-    $responseRange = rawurlencode('Responses!A1:AJ1');
+    $responseRange = rawurlencode('Responses!A1:R1');
     $existingHeader = sheetRequest('GET', $spreadsheetUrl . '/values/' . $responseRange, $token);
     if (empty($existingHeader['values'])) {
-        $headers = ['Submitted at', 'Corporate email', 'Total score / 130', 'GTM profile'];
-        foreach ($categories as [$name]) $headers[] = $name . ' score';
-        // Question numbering is explicit so the readable headers stay aligned with quiz order.
-        $questionNumber = 1;
-        foreach ($categories as [, $questions]) foreach ($questions as $question) $headers[] = sprintf('Q%02d · %s', $questionNumber++, $question);
         $overviewValues = [
             ['2026 GTM REVIEW'],
             ['Assessment responses and score summary'],
@@ -221,23 +229,23 @@ try {
             $responseColumn += 1;
         }
         sheetRequest('POST', $spreadsheetUrl . '/values:batchUpdate', $token, ['valueInputOption' => 'USER_ENTERED', 'data' => [
-            ['range' => 'Responses!A1:AJ1', 'values' => [$headers]],
-            ['range' => 'Overview!A1:C13', 'values' => $overviewValues],
+            ['range' => 'Responses!A1:R1', 'values' => [$headers]],
+            ['range' => 'Overview!A1:C14', 'values' => $overviewValues],
         ]]);
         sheetRequest('POST', $spreadsheetUrl . ':batchUpdate', $token, ['requests' => [
-            ['updateSheetProperties' => ['properties' => ['sheetId' => $responsesId, 'gridProperties' => ['frozenRowCount' => 1, 'frozenColumnCount' => 4, 'hideGridlines' => true, 'columnCount' => 36]], 'fields' => 'gridProperties.frozenRowCount,gridProperties.frozenColumnCount,gridProperties.hideGridlines,gridProperties.columnCount']],
+            ['updateSheetProperties' => ['properties' => ['sheetId' => $responsesId, 'gridProperties' => ['frozenRowCount' => 1, 'frozenColumnCount' => 4, 'hideGridlines' => true, 'columnCount' => 18]], 'fields' => 'gridProperties.frozenRowCount,gridProperties.frozenColumnCount,gridProperties.hideGridlines,gridProperties.columnCount']],
             ['updateSheetProperties' => ['properties' => ['sheetId' => $overviewId, 'gridProperties' => ['hideGridlines' => true]], 'fields' => 'gridProperties.hideGridlines']],
             ['repeatCell' => ['range' => ['sheetId' => $responsesId, 'startRowIndex' => 0, 'endRowIndex' => 1], 'cell' => ['userEnteredFormat' => ['backgroundColor' => ['red' => 0.035, 'green' => 0.055, 'blue' => 0.12], 'textFormat' => ['foregroundColor' => ['red' => 0.75, 'green' => 1, 'blue' => 0.38], 'bold' => true, 'fontSize' => 10], 'verticalAlignment' => 'MIDDLE', 'wrapStrategy' => 'WRAP']], 'fields' => 'userEnteredFormat']],
             ['updateDimensionProperties' => ['range' => ['sheetId' => $responsesId, 'dimension' => 'ROWS', 'startIndex' => 0, 'endIndex' => 1], 'properties' => ['pixelSize' => 74], 'fields' => 'pixelSize']],
             ['updateDimensionProperties' => ['range' => ['sheetId' => $responsesId, 'dimension' => 'COLUMNS', 'startIndex' => 0, 'endIndex' => 1], 'properties' => ['pixelSize' => 175], 'fields' => 'pixelSize']],
             ['updateDimensionProperties' => ['range' => ['sheetId' => $responsesId, 'dimension' => 'COLUMNS', 'startIndex' => 1, 'endIndex' => 2], 'properties' => ['pixelSize' => 240], 'fields' => 'pixelSize']],
             ['updateDimensionProperties' => ['range' => ['sheetId' => $responsesId, 'dimension' => 'COLUMNS', 'startIndex' => 2, 'endIndex' => 3], 'properties' => ['pixelSize' => 110], 'fields' => 'pixelSize']],
-            ['updateDimensionProperties' => ['range' => ['sheetId' => $responsesId, 'dimension' => 'COLUMNS', 'startIndex' => 3, 'endIndex' => 10], 'properties' => ['pixelSize' => 190], 'fields' => 'pixelSize']],
-            ['updateDimensionProperties' => ['range' => ['sheetId' => $responsesId, 'dimension' => 'COLUMNS', 'startIndex' => 10, 'endIndex' => 36], 'properties' => ['pixelSize' => 280], 'fields' => 'pixelSize']],
+            ['updateDimensionProperties' => ['range' => ['sheetId' => $responsesId, 'dimension' => 'COLUMNS', 'startIndex' => 4, 'endIndex' => 11], 'properties' => ['pixelSize' => 190], 'fields' => 'pixelSize']],
+            ['updateDimensionProperties' => ['range' => ['sheetId' => $responsesId, 'dimension' => 'COLUMNS', 'startIndex' => 11, 'endIndex' => 18], 'properties' => ['pixelSize' => 280], 'fields' => 'pixelSize']],
             ['repeatCell' => ['range' => ['sheetId' => $overviewId, 'startRowIndex' => 0, 'endRowIndex' => 1, 'startColumnIndex' => 0, 'endColumnIndex' => 3], 'cell' => ['userEnteredFormat' => ['backgroundColor' => ['red' => 0.035, 'green' => 0.055, 'blue' => 0.12], 'textFormat' => ['foregroundColor' => ['red' => 0.75, 'green' => 1, 'blue' => 0.38], 'bold' => true, 'fontSize' => 20], 'verticalAlignment' => 'MIDDLE']], 'fields' => 'userEnteredFormat']],
             ['mergeCells' => ['range' => ['sheetId' => $overviewId, 'startRowIndex' => 0, 'endRowIndex' => 1, 'startColumnIndex' => 0, 'endColumnIndex' => 3], 'mergeType' => 'MERGE_ALL']],
             ['repeatCell' => ['range' => ['sheetId' => $overviewId, 'startRowIndex' => 6, 'endRowIndex' => 7, 'startColumnIndex' => 0, 'endColumnIndex' => 3], 'cell' => ['userEnteredFormat' => ['backgroundColor' => ['red' => 0.035, 'green' => 0.055, 'blue' => 0.12], 'textFormat' => ['foregroundColor' => ['red' => 0.75, 'green' => 1, 'blue' => 0.38], 'bold' => true], 'verticalAlignment' => 'MIDDLE']], 'fields' => 'userEnteredFormat']],
-            ['repeatCell' => ['range' => ['sheetId' => $overviewId, 'startRowIndex' => 7, 'endRowIndex' => 13, 'startColumnIndex' => 1, 'endColumnIndex' => 2], 'cell' => ['userEnteredFormat' => ['numberFormat' => ['type' => 'NUMBER', 'pattern' => '0.00'], 'textFormat' => ['bold' => true, 'foregroundColor' => ['red' => 0.35, 'green' => 0.55, 'blue' => 0.05]]]], 'fields' => 'userEnteredFormat.numberFormat,userEnteredFormat.textFormat']],
+            ['repeatCell' => ['range' => ['sheetId' => $overviewId, 'startRowIndex' => 7, 'endRowIndex' => 14, 'startColumnIndex' => 1, 'endColumnIndex' => 2], 'cell' => ['userEnteredFormat' => ['numberFormat' => ['type' => 'NUMBER', 'pattern' => '0.00'], 'textFormat' => ['bold' => true, 'foregroundColor' => ['red' => 0.35, 'green' => 0.55, 'blue' => 0.05]]]], 'fields' => 'userEnteredFormat.numberFormat,userEnteredFormat.textFormat']],
             ['updateDimensionProperties' => ['range' => ['sheetId' => $overviewId, 'dimension' => 'COLUMNS', 'startIndex' => 0, 'endIndex' => 1], 'properties' => ['pixelSize' => 300], 'fields' => 'pixelSize']],
             ['updateDimensionProperties' => ['range' => ['sheetId' => $overviewId, 'dimension' => 'COLUMNS', 'startIndex' => 1, 'endIndex' => 3], 'properties' => ['pixelSize' => 160], 'fields' => 'pixelSize']],
             ['updateDimensionProperties' => ['range' => ['sheetId' => $overviewId, 'dimension' => 'ROWS', 'startIndex' => 0, 'endIndex' => 1], 'properties' => ['pixelSize' => 48], 'fields' => 'pixelSize']],
@@ -245,7 +253,7 @@ try {
     }
 
     $row = [gmdate('Y-m-d H:i:s') . ' UTC', strtolower($email), $score, $profile, ...$dimensionScores, ...$ratings];
-    sheetRequest('POST', $spreadsheetUrl . '/values/' . rawurlencode('Responses!A:AJ') . ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', $token, ['majorDimension' => 'ROWS', 'values' => [$row]]);
+    sheetRequest('POST', $spreadsheetUrl . '/values/' . rawurlencode('Responses!A:R') . ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', $token, ['majorDimension' => 'ROWS', 'values' => [$row]]);
     respond(200, ['ok' => true]);
 } catch (Throwable $error) {
     error_log('GTM report submission error: ' . $error->getMessage());

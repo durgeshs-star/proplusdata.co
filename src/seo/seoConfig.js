@@ -134,4 +134,5 @@ export const knownPublicPaths = new Set([
   "/how-predictive-intelligence-is-transforming-b2b-demand-generation", "/when-does-a-revenue-opportunity-begin",
   "/2027-gtm-planning-guide", "/10-b2b-gtm-trends-2027", "/b2b-intelligence-platforms-reshaping-gtm",
   "/what-if-your-technographic-data-is-already-outdated", "/nexora-pricing",
+  "/2026-gtm-report-card",
 ]);

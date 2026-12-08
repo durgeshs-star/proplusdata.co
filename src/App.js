@@ -1,6 +1,6 @@
 import './App.css';
 import Home from './pages/Home';
-import { Routes, Route, BrowserRouter} from 'react-router-dom';
+import { Routes, Route, BrowserRouter, Navigate} from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import TechnographicsData from './pages/TechnographicsData';
 import ContactData from './pages/ContactData';
@@ -108,8 +108,10 @@ function App() {
      <Routes>
         {/* English Pages */}
        <Route path ="/" element = {<Home/>} />
-       <Route path="/2026-gtm-wrapped" element={<GtmWrapped2026 />} />
        <Route path="/2026-gtm-report-card" element={<GtmWrapped2026 />} />
+       <Route path="/2026-gtm-score-card" element={<Navigate to="/2026-gtm-report-card" replace />} />
+       <Route path="/2026-gtm-report-score" element={<Navigate to="/2026-gtm-report-card" replace />} />
+       <Route path="/2026-gtm-wrapped" element={<Navigate to="/2026-gtm-report-card" replace />} />
        <Route path ="/predictable-pipeline" element = {<PredictablePipelinePage/>} />
        <Route path ="/technographics" element = {<TechnographicsData/>} />
        <Route path ="/contact-data" element = {<ContactData/>} />
