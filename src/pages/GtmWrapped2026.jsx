@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { ArrowLeft, ArrowRight, Check, Clipboard, Download, RotateCcw, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Star } from "lucide-react";
 import "./GtmWrapped2026.css";
 
 const categories = [
@@ -134,28 +134,6 @@ export default function GtmWrapped2026() {
       } else setIndex((current) => current + 1);
     }, 360);
   };
-  const restart = () => {
-    setAnswers({}); localStorage.removeItem(storageKey); setEmail(""); setEmailExpanded(false); setEmailError(""); setIndex(0); setScreen("intro"); window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-  const notify = (message) => { setNotice(message); window.setTimeout(() => setNotice(""), 2400); };
-  const copySummary = async () => {
-    const summary = `I just rated my 2026 GTM performance.\nMy GTM personality: ${scoreTitle}\nMy score: ${total}/130.\nHow did your GTM perform in 2026? Take the assessment: ${window.location.href}`;
-    try { await navigator.clipboard.writeText(summary); notify("Summary copied to clipboard"); } catch { notify("Clipboard access is unavailable in this browser"); }
-  };
-  const downloadCard = () => {
-    const canvas = document.createElement("canvas"); canvas.width = 1200; canvas.height = 630;
-    const ctx = canvas.getContext("2d");
-    const gradient = ctx.createLinearGradient(0, 0, 1200, 630); gradient.addColorStop(0, "#090b1d"); gradient.addColorStop(1, "#27135d");
-    ctx.fillStyle = gradient; ctx.fillRect(0, 0, 1200, 630);
-    ctx.fillStyle = "#b6ff5c"; ctx.font = "700 24px Arial"; ctx.fillText("PROPLUS DATA  /  2026 GTM REPORT CARD", 76, 88);
-    ctx.fillStyle = "#ffffff"; ctx.font = "700 88px Arial"; ctx.fillText(`${total}`, 72, 254);
-    ctx.fillStyle = "#aaa8c7"; ctx.font = "500 32px Arial"; ctx.fillText("/ 130 POINTS", 300, 250);
-    ctx.fillStyle = "#b6ff5c"; ctx.font = "700 38px Arial"; ctx.fillText(scoreTitle, 76, 340);
-    ctx.fillStyle = "#e0deef"; ctx.font = "500 25px Arial"; ctx.fillText(`${Math.round((total / 130) * 100)}% score  ·  ${best.name} is your strongest dimension`, 76, 404);
-    ctx.fillStyle = "#aaa8c7"; ctx.font = "500 20px Arial"; ctx.fillText("2026 gave you the data. Did you make the right GTM decisions?", 76, 548);
-    const link = document.createElement("a"); link.download = "2026-gtm-report-card.png"; link.href = canvas.toDataURL("image/png"); link.click();
-  };
-
   return (
     <div className="wrapped-site">
       <Helmet><title>2026 GTM Report Card | ProPlus Data</title><meta name="description" content="26 questions. 6 GTM dimensions. One reality check. Rate your GTM year and get your 2026 report card." /></Helmet>
@@ -196,8 +174,7 @@ export default function GtmWrapped2026() {
         <section className="wrapped-result-hero"><p className="wrapped-eyebrow"><i/> YOUR 2026 GTM PERSONALITY</p><h1>{scoreTitle}</h1><div className="wrapped-score"><strong>{total}</strong><span>/ 130<br/>POINTS</span><b>{Math.round((total / 130) * 100)}%</b></div><p className="wrapped-result-summary">{total >= 105 ? "You turned market intelligence into a real strategic advantage. Carry that clarity into 2027." : total >= 79 ? `You have a foundation of data-informed GTM decisions. Your clearest opening is ${lowest.name.toLowerCase()}.` : "Your answers point to room for a more consistent, intelligence-led GTM motion. Start with one dimension and build momentum."}</p></section>
         <section className="wrapped-results-grid"><div className="wrapped-dimensions"><div className="wrapped-section-kicker">SIX DIMENSIONS, ONE CLEARER PICTURE</div>{categoryScores.map((item, i) => <div className="wrapped-dimension" key={item.name}><div className="wrapped-dimension-label"><span>{String(i + 1).padStart(2, "0")} &nbsp; {item.name}</span><b>{item.score}<small>/{item.max}</small></b></div><div className="wrapped-bar"><i style={{ width: `${item.max ? (item.score / item.max) * 100 : 0}%` }}/></div></div>)}<p className="wrapped-benchmark-note">Campaign-defined assessment bands. Not industry benchmarks.</p></div>
           <div className="wrapped-insights"><div className="wrapped-insight"><span>YOUR EDGE</span><h3>{best.name}</h3><p>{best.average >= 4 ? "This is a consistent strength. Make it a repeatable part of how you prioritize and activate accounts." : "This is where your approach is most established. Find ways to share that practice across the rest of your GTM motion."}</p></div><div className="wrapped-insight wrapped-insight-orange"><span>YOUR NEXT MOVE</span><h3>{lowest.name}</h3><p>{lowest.average < 3 ? "This is the clearest area to strengthen. Set one measurable 2027 improvement and give the team a reliable signal to act on." : "Keep building consistency here. Earlier signals and clearer ownership can help turn this into a stronger motion."}</p></div></div></section>
-        <section className="wrapped-outlook"><div><p className="wrapped-eyebrow"><i/> YOUR 2027 OUTLOOK</p><h2>YOUR 2026 GTM STORY<br/>ENDS HERE.<br/><em>YOUR NEXT MOVE STARTS NOW.</em></h2><p>Don't just build a bigger pipeline. Build a better-timed one.</p><div className="wrapped-capabilities"><span>TECHNOGRAPHICS</span><span>RENEWAL INTELLIGENCE</span><span>PRODUCT-LEVEL INTENT</span><span>BUYING GROUP INTELLIGENCE</span><span>NEXT TECH PURCHASE®</span></div><a className="wrapped-button wrapped-link-button" href="/contact-us" target="_blank" rel="noreferrer">TRY NEXORA FOR FREE <ArrowRight size={17}/></a></div><div className="wrapped-outlook-orb" aria-hidden="true"><b>N</b><span>NEXORA®<br/>GTM AI PLATFORM</span></div></section>
-        <section className="wrapped-share"><div><span className="wrapped-section-kicker">TAKE YOUR REPORT CARD WITH YOU</span><p>Share the year you had. Start a better conversation about the year ahead.</p></div><div className="wrapped-share-actions"><button onClick={downloadCard}><Download size={16}/> DOWNLOAD CARD</button><button onClick={copySummary}><Clipboard size={16}/> COPY SUMMARY</button><button onClick={restart}><RotateCcw size={16}/> RETAKE</button></div></section>
+        <section className="wrapped-outlook"><div><h2><span>Don't just build a bigger pipeline.</span><br/><em>Build a predictable one</em></h2><p className="wrapped-outlook-tagline">YOUR 2026 GTM STORY ENDS HERE. YOUR NEXT MOVE STARTS NOW.</p><a className="wrapped-button wrapped-link-button" href="/contact-us" target="_blank" rel="noreferrer">TRY NEXORA FOR FREE <ArrowRight size={17}/></a></div><div className="wrapped-outlook-orb"><img src="/assets/images/Nexora%20Logo_White.png" alt="Nexora"/><span>GTM AI PLATFORM</span></div></section>
       </main>}
 
       {notice && <div className="wrapped-toast" role="status"><Check size={16}/>{notice}</div>}

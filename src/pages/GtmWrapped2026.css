@@ -46,3 +46,10 @@
   .wrapped-body{font-size:14px;line-height:1.8}
   .wrapped-intro-note{margin-top:18px}
 }
+.wrapped-outlook-orb img{display:block;width:155px;height:auto;object-fit:contain}
+@media(max-width:760px){.wrapped-outlook-orb img{width:125px}}
+.wrapped-outlook h2{font-size:clamp(18px,4.1vw,49px)}
+.wrapped-outlook h2 span,.wrapped-outlook h2 em{white-space:nowrap}
+@media(min-width:761px) and (max-width:900px){.wrapped-outlook-orb{width:180px;height:180px;flex-basis:180px}.wrapped-outlook-orb img{width:135px}}
+@media(max-width:760px){.wrapped-outlook h2{font-size:clamp(20px,6.4vw,40px)}}
+@media(max-width:380px){.wrapped-outlook h2{font-size:clamp(17px,5.8vw,22px)}}
